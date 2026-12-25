@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>3D Chess Clock & Endgame Heatmap</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at top, #1d263b, #090c14);
+      color: #eef2ff;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+    .card {
+      width: min(92vw, 560px);
+      padding: 24px;
+      border-radius: 20px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+    h1 { font-size: 1.25rem; margin-bottom: 6px; }
+    p { font-size: 0.9rem; color: #94a3b8; margin-bottom: 16px; }
+    canvas {
+      width: 100%;
+      height: 280px;
+      border-radius: 14px;
+      background: #0b1020;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>3D Chess Clock & Endgame Heatmap</h1>
+    <p>Move cursor across the board to tilt the 3D endgame risk plane.</p>
+    <canvas id="scene" width="520" height="280"></canvas>
+  </div>
+  <script>
+    const canvas = document.getElementById("scene");
+    const ctx = canvas.getContext("2d");
+    let tiltX = 0.25, tiltY = -0.2;
+
+    canvas.addEventListener("mousemove", (e) => {
+      const r = canvas.getBoundingClientRect();
+      const nx = (e.clientX - r.left) / r.width - 0.5;
+      const ny = (e.clientY - r.top) / r.height - 0.5;
+      tiltY = nx * 0.9;
+      tiltX = ny * 0.6;
+    });
+
+    const risk = [
+      [0.1, 0.2, 0.4, 0.7],
+      [0.2, 0.3, 0.6, 0.9],
+      [0.1, 0.5, 0.8, 1.0],
+      [0.3, 0.6, 0.7, 0.85]
+    ];
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const cx = canvas.width / 2, cy = canvas.height / 2 + 18;
+      const size = 34;
+
+      for (let r = 0; r < 4; r++) {
+        for (let c = 0; c < 4; c++) {
+          const x = (c - 1.5) * size;
+          const y = (r - 1.5) * size;
+          const px = cx + (x * Math.cos(tiltY) - y * Math.sin(tiltX)) * 1.35;
+          const py = cy + (y * Math.cos(tiltX) + x * Math.sin(tiltY) * 0.35) * 0.78;
+          const val = risk[r][c];
+          ctx.fillStyle = `hsla(${Math.round(210 - val * 195)}, 85%, 55%, 0.85)`;
+          ctx.beginPath();
+          ctx.arc(px, py, 13 + val * 5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      requestAnimationFrame(draw);
+    }
+    draw();
+  </script>
+</body>
+</html>
